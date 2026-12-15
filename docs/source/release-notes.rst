@@ -6,6 +6,8 @@ ______________
 
 - Engine:
 
+  - Added Python 3.15 support for the engine, plugins, and example apps.
+
   - Generated and checked-in OpenAPI specifications now use version 3.0.4,
     retaining the OpenAPI 3.0 schema format.
   - Documented request media types without a body parser are explicitly rejected
