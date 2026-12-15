@@ -634,6 +634,19 @@ async def test_lazy_reads_apply_default_only_to_absent_column(plugin_config) -> 
     )
 
 
+async def test_scan_preserves_empty_parquet_when_selecting_only_default(plugin_config) -> None:
+    await setup_serialization_context(plugin_config)
+    historical = await DataBlocks.save(
+        StatusBlock,
+        pl.DataFrame(schema={"row_id": pl.Int64}),
+        enforce_schema=False,
+    )
+
+    scan = await DataBlocks.scan(historical)
+    result = await scan.select("status").collect_async()
+    assert_frame_equal(result, pl.DataFrame(schema={"status": pl.String}))
+
+
 async def test_schema_evolution_not_compatible(plugin_config, datablock_df) -> None:
     await setup_serialization_context(plugin_config)
 
