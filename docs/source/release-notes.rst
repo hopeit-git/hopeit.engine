@@ -1,10 +1,12 @@
 Release Notes
 =============
 
-Version 0.31.0b0
-________________
+Version 0.31.0
+______________
 
 - Engine:
+
+  - Added Python 3.15 support for the engine, plugins, and example apps.
 
   - Generated and checked-in OpenAPI specifications now use version 3.0.4,
     retaining the OpenAPI 3.0 schema format.
@@ -29,9 +31,6 @@ ________________
   - Multipart data fields declared in OpenAPI are parsed as data even when a
     browser supplies a filename. Binary attachments, including JSON files,
     continue to be streamed as files.
-
-Version 0.31.0
-______________
 
 - Plugins:
 

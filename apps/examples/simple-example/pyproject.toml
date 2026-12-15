@@ -1,14 +1,14 @@
 [project]
 name = "simple_example"
-version = "0.31.0b0"
+version = "0.31.0"
 
 description = "hopeit.engine Example App"
 requires-python = ">=3.11"
 dynamic = ["readme"]
 
 dependencies = [
-    "hopeit.engine>=0.31.0b0",
-    "hopeit.basic-auth>=0.31.0b0",
+    "hopeit.engine>=0.31.0",
+    "hopeit.basic-auth>=0.31.0",
 ]
 
 license = "Apache-2.0"
@@ -24,6 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Development Status :: 5 - Production/Stable",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS :: MacOS X",

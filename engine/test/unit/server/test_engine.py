@@ -952,16 +952,27 @@ async def background_engine(monkeypatch, mock_app_config, mock_plugin_config):
 
 @pytest.mark.parametrize("event_name", ["mock_stream_event", "mock_service_event"])
 @pytest.mark.parametrize("started", [False, True])
-async def test_stop_background_event_during_startup(background_engine, event_name, started):
+async def test_stop_background_event_during_startup(
+    monkeypatch, background_engine, event_name, started
+):
     app_engine = background_engine
-    app_engine.app_config.server.streams.delay_auto_start_seconds = 60
+    startup_delay_started = asyncio.Event()
+
+    def fixed_startup_jitter(lower: int, _upper: int) -> int:
+        startup_delay_started.set()
+        return lower
+
+    monkeypatch.setattr("hopeit.server.engine.random.randint", fixed_startup_jitter)
+    monkeypatch.setattr(app_engine.app_config.server.streams, "delay_auto_start_seconds", 60)
     task = app_engine.start_event(event_name)
     with pytest.raises(RuntimeError, match="already running"):
         app_engine.start_event(event_name)
     if started:
-        await asyncio.sleep(0)
-    await asyncio.wait_for(app_engine.stop(), timeout=1)
+        await asyncio.wait_for(startup_delay_started.wait(), timeout=1)
+    async with asyncio.timeout(1):
+        await app_engine.stop()
     await app_engine.stop()
+    assert startup_delay_started.is_set() == started
     assert task.cancelled()
     assert not app_engine._event_tasks
     assert not app_engine.is_running(event_name)
