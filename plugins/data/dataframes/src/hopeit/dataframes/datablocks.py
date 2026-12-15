@@ -14,6 +14,8 @@ try:
 except ImportError:
     import hopeit.dataframes.polars as pl  # type: ignore  # Polars is optional; set to a mock if not installed
 
+from pydantic_core import PydanticUndefined
+
 from hopeit.dataframes.dataframe import DataTypeMapping
 from hopeit.dataframes.serialization.dataset import Dataset, DatasetLoadError
 from hopeit.dataframes.setup.registry import get_dataset_storage
@@ -207,6 +209,9 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
         Converts a DataBlockType object to a polars LazyFrame, by reading the subyacent Dataset/s and
         putting the fields defined in the DataBlockType in a flat polars LazyFrame.
 
+        With schema validation enabled, declared defaults are applied to columns missing from
+        storage. Existing column values are preserved.
+
         NOTE: Reading of data relies on polars scan_parquet which is not async.
         Use `polars.LazyFrame.collect_async()` to perform a non-blocking read, or
         use `DataBlocks.load` to read data using async I/O, with the caveat that it won't be lazy.
@@ -217,7 +222,7 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
             database_key (Optional[str]): Optional database key for loading data.
 
         Returns:
-            pl.DataFrame: The resulting polars DataFrame.
+            pl.LazyFrame: The resulting polars LazyFrame.
         """
         schema = (
             get_datablock_schema(type(datablock), datasets_only=True) if schema_validation else None
@@ -231,6 +236,7 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
             storage,
             dataset,
             schema=schema,
+            defaults=cls._get_scan_defaults(dataset_types) if schema_validation else None,
         )
 
         # Lazily selecting field and adding constant value fields from serialized datablock
@@ -292,9 +298,7 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
         dataset_types = cls._get_dataset_types(datatype)
         field_names = cls._get_field_names(dataset_types)
 
-        # Enfore datatypes and add missing optional fields using class schema
-        # so this dataframe can be lazily loaded with DataBlocks.scan that does not support schema
-        # evolution on read
+        # Enforce declared datatypes and add missing columns with defaults before saving.
         if enforce_schema:
             df = df.cast(get_datablock_schema(datatype, datasets_only=True))  # type: ignore[arg-type]
             df = cls._adapt_to_schema(df, dataset_types, select_cols=field_names)
@@ -427,6 +431,20 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
         )
 
     @staticmethod
+    def _get_scan_defaults(dataset_types: list[tuple[str, DataFrameType]]) -> dict[str, Any]:
+        defaults: dict[str, Any] = {}
+        for _, datatype in dataset_types:
+            for field_name, field_info in fields(datatype).items():  # type: ignore[arg-type]
+                # A shared column uses the first selected dataset's declaration, as in load().
+                if field_name not in defaults:
+                    defaults[field_name] = field_info.get_default()
+        return {
+            name: value
+            for name, value in defaults.items()
+            if value is not None and value is not PydanticUndefined
+        }
+
+    @staticmethod
     def default(datatype: type[DataBlockType]) -> DataBlockType:
         return datatype(**{field_name: [] for field_name in list(fields(datatype))})  # type: ignore[type-var]
 
@@ -445,11 +463,9 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
         schema = get_datablock_schema(datatype, datasets_only=True)
         storage = await get_dataset_storage(metadata.database_key)
 
-        if query.select:
-            dataset_types = cls._get_dataset_types(datatype, select=query.select)
-            field_names = cls._get_field_names(dataset_types)
-        else:
-            field_names = schema.names()
+        dataset_types = cls._get_dataset_types(datatype, select=query.select or None)
+        field_names = cls._get_field_names(dataset_types)
+        defaults = cls._get_scan_defaults(dataset_types) if schema_validation else None
 
         frames: list[pl.LazyFrame] = []
 
@@ -466,6 +482,7 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
                     storage,
                     block_dataset,
                     schema=schema if schema_validation else None,
+                    defaults=defaults,
                 ).select(field_names)
             )
 
@@ -547,9 +564,20 @@ class DataBlocks(Generic[DataBlockType, DataFrameType]):
         storage: object,
         dataset: Dataset,
         schema: pl.Schema | None = None,
+        *,
+        defaults: dict[str, Any] | None = None,
     ) -> pl.LazyFrame:
         try:
-            return dataset._scan_df(storage, schema=schema)
+            frame = dataset._scan_df(storage, schema=schema)
+            if schema is not None and defaults:
+                # The typed scan hides missing columns by inserting typed nulls.
+                physical_schema = dataset._scan_df(storage).collect_schema()
+                frame = frame.with_columns(
+                    pl.lit(value).cast(schema[name]).alias(name)
+                    for name, value in defaults.items()
+                    if name not in physical_schema
+                )
+            return frame
         except (OSError, RuntimeError, KeyError) as e:
             raise DatasetLoadError(
                 f"Error {type(e).__name__}: {e} loading datablock of type {dataset.datatype} "
