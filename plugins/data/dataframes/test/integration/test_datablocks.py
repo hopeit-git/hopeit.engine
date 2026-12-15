@@ -19,8 +19,22 @@ from conftest import (
     get_saved_file_path,
     setup_serialization_context,
 )
-from hopeit.dataframes import DataBlocks, Dataset
+from hopeit.dataframes import DataBlocks, Dataset, dataframe
 from hopeit.dataframes.datablocks import DataBlockMetadata, DataBlockQuery, TempDataBlock
+from hopeit.dataobjects import dataclass, dataobject
+
+
+@dataframe
+@dataclass
+class StatusRow:
+    row_id: int
+    status: str | None = "ready"
+
+
+@dataobject
+@dataclass
+class StatusBlock:
+    rows: Dataset[StatusRow]
 
 
 async def test_datablock_creation_and_load(plugin_config, datablock_df) -> None:
@@ -580,6 +594,57 @@ async def test_schema_evolution_compatible(plugin_config, datablock_df) -> None:
         ),
         loaded_df,
     )
+
+
+async def test_lazy_reads_apply_default_only_to_absent_column(plugin_config) -> None:
+    await setup_serialization_context(plugin_config)
+    partition_dt = datetime(2025, 1, 1, tzinfo=UTC)
+    metadata = DataBlockMetadata(group_key=uuid.uuid4().hex, partition_dt=partition_dt)
+    historical = await DataBlocks.save(
+        StatusBlock,
+        pl.DataFrame({"row_id": [1, 2]}),
+        metadata,
+        enforce_schema=False,
+    )
+    stored_df = pl.DataFrame({"row_id": [3, 4], "status": [None, "waiting"]})
+    stored = await DataBlocks.save(StatusBlock, stored_df, metadata)
+
+    historical_df = pl.DataFrame({"row_id": [1, 2], "status": ["ready", "ready"]})
+    assert_frame_equal(await DataBlocks.load(historical), historical_df)
+    scan = await DataBlocks.scan(historical)
+    assert_frame_equal(await scan.collect_async(), historical_df)
+    ready = pl.col("status") == "ready"
+    assert_frame_equal(
+        await scan.filter(ready).select("status").collect_async(),
+        historical_df.select("status"),
+    )
+    assert_frame_equal(await (await DataBlocks.scan(stored)).collect_async(), stored_df)
+
+    scan_without_validation = await DataBlocks.scan(historical, schema_validation=False)
+    with pytest.raises(pl.exceptions.ColumnNotFoundError):
+        scan_without_validation.collect()
+
+    query = await DataBlocks.query(
+        StatusBlock,
+        DataBlockQuery(from_partition_dt=partition_dt, to_partition_dt=partition_dt),
+        metadata,
+    )
+    assert_frame_equal(
+        await query.sort("row_id").collect_async(), pl.concat([historical_df, stored_df])
+    )
+
+
+async def test_scan_preserves_empty_parquet_when_selecting_only_default(plugin_config) -> None:
+    await setup_serialization_context(plugin_config)
+    historical = await DataBlocks.save(
+        StatusBlock,
+        pl.DataFrame(schema={"row_id": pl.Int64}),
+        enforce_schema=False,
+    )
+
+    scan = await DataBlocks.scan(historical)
+    result = await scan.select("status").collect_async()
+    assert_frame_equal(result, pl.DataFrame(schema={"status": pl.String}))
 
 
 async def test_schema_evolution_not_compatible(plugin_config, datablock_df) -> None:

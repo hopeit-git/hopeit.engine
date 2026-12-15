@@ -1,6 +1,18 @@
 Release Notes
 =============
 
+Version 0.31.1
+______________
+
+- Plugins:
+
+  - dataframes:
+
+    - With schema validation enabled, ``DataBlocks.scan()`` and
+      ``DataBlocks.query()`` now apply declared defaults to columns missing
+      from older Parquet files and preserve explicit nulls in stored columns.
+      `Issue #232 <https://github.com/hopeit-git/hopeit.engine/issues/232>`_
+
 Version 0.31.0
 ______________
 
