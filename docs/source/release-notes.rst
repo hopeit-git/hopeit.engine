@@ -1,8 +1,8 @@
 Release Notes
 =============
 
-Version 0.31.0b0
-________________
+Version 0.31.0
+______________
 
 - Engine:
 
@@ -29,9 +29,6 @@ ________________
   - Multipart data fields declared in OpenAPI are parsed as data even when a
     browser supplies a filename. Binary attachments, including JSON files,
     continue to be streamed as files.
-
-Version 0.31.0
-______________
 
 - Plugins:
 
