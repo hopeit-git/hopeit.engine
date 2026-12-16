@@ -6,6 +6,12 @@ Explain unfamiliar terms and add a short example when it helps someone new to Ho
 
 ## Start here
 
+Use [`simple-example`](apps/examples/simple-example/) as the primary reference
+for working app code. Its [app config](apps/examples/simple-example/config/app-config.json)
+includes at least one event of every supported type, and its
+[tests](apps/examples/simple-example/test/) exercise the app. The tutorials
+cover basic cases.
+
 In the [first app tutorial](docs/source/tutorials/01-first-app.rst),
 [config.json](apps/tutorials/01-first-app/config.json) registers the GET event
 `sample-endpoint`. Hopeit loads [my_app/sample_endpoint.py](apps/tutorials/01-first-app/my_app/sample_endpoint.py)
