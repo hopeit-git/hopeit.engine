@@ -42,10 +42,10 @@ metadata and CI.
   proposal matches current behavior. Ask the maintainers before proceeding
   if it differs or you cannot confirm the match.
 - Keep interfaces simple. Require only the inputs the feature needs and document
-  their constraints. Add optional parameters, alternative input formats, or
-  safeguards only for a concrete use case. Follow the existing code structure.
-  If a focused refactor would make the feature easier to add, propose it and
-  explain why.
+  their constraints. Avoid "just in case" code. Add optional parameters,
+  alternative input formats, or safeguards only for a concrete use case.
+  Follow the existing code structure. If a focused refactor would make the
+  feature easier to add, propose it and explain why.
 
 | Scope | Commands |
 | --- | --- |
@@ -71,10 +71,13 @@ metadata and CI.
 
 - Use bare `@dataobject` above `@dataclass`, both from `hopeit.dataobjects`.
   Use typed classes for payloads, settings, and structured fields.
+  Use the engine's default payload copying between steps. Avoid `deepcopy`
+  and redundant checks.
 - Update event config and handlers together. Keep `__steps__` and step types
   compatible, and check the affected HTTP contract or stream route.
-- Let the engine copy mutable payloads between ordinary steps. Log in events and
-  pass helpers the data or settings they need.
+  Avoid `from __future__ import annotations` in event modules because the engine
+  uses step annotations as runtime types.
+- Log in events. Pass helpers only what they need.
 
 See [app development](docs/source/tutorials/app-development.rst) and
 [stream routing and SHUFFLE](docs/source/tutorials/05-streams.rst#routing-and-shuffle)
