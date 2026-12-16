@@ -1,28 +1,30 @@
 Run with Redis Streams
 ======================
 
-1 - Install hopeit.engine using [redis-streams] plugin extras:
+In the app's ``uv`` project, add the Redis Streams transport.
 
 .. code-block:: bash
 
- pip install "hopeit.engine[redis-streams]"
+   uv add "hopeit.engine[redis-streams]"
 
-
-2 - Setup configuration: add a stream_manager entry in server config json file:
+Add the ``streams`` section to the server configuration.
 
 .. code-block:: json
 
-  "streams": {
-    "stream_manager": "hopeit.redis_streams.RedisStreamManager",
-    "connection_str": "redis://localhost:6379"
-  }
+   {
+     "streams": {
+       "stream_manager": "hopeit.redis_streams.RedisStreamManager",
+       "connection_str": "redis://localhost:6379"
+     }
+   }
 
-
-3 - Start a Redis server, i.e with docker:
+From the root of a Hopeit checkout with Docker Compose available, start Redis
+with the Makefile.
 
 .. code-block:: bash
- 
- pip install docker-compose
- cd docker/
- docker-compose up redis
+
+   make start-redis
+
+See the :doc:`development quick start <dev>` for running the bundled example or
+the :doc:`streams tutorial <../tutorials/05-streams>` for building your own app.
 

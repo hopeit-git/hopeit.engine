@@ -19,10 +19,12 @@ run the example on port 8020.
    make start-redis
    make PORT=8020 run-simple-example
 
-``make dev`` prepares the virtual environment and installs the engine, plugins,
-and examples from the checkout. ``run-simple-example`` starts ``hopeit_server``
-with the server configuration first, the plugin configurations next, and the app
-configuration last. It also starts the stream consumers. Open
+``make dev`` uses ``uv`` to prepare the virtual environment and install the
+engine, plugins, and examples from the checkout. Use ``uv run --no-sync`` for
+individual commands in this prepared environment. ``run-simple-example``
+starts ``hopeit_server`` with the server configuration first, the plugin
+configurations next, and the app configuration last. It also starts the
+stream consumers. Open
 `the example's API documentation <http://localhost:8020/api/docs>`__.
 
 To debug the app in VS Code, select the checkout's ``.venv`` interpreter and

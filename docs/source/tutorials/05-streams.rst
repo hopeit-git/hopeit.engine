@@ -6,14 +6,19 @@ with an endpoint that publishes data to a Redis Stream, and an event
 that reads data from the stream and process it, saving results to the
 filesystem.
 
-Step 1: Create virtual environment and install hopeit.engine
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Step 1: Set up the project with uv
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Install hopeit.engine: `Installation
-instructions <../quickstart/install.html>`__
+Follow the :doc:`installation guide <../quickstart/install>` to create a
+``uv`` project and add hopeit.engine. From the app's project directory,
+add the Redis Streams transport and the filesystem storage plugin.
 
-Step 2: Install and start Redis
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.. code-block:: bash
+
+   uv add "hopeit.engine[redis-streams,fs-storage]"
+
+Step 2: Start Redis
+^^^^^^^^^^^^^^^^^^^
 
 To run STREAM events, start a Redis instance. From a hopeit.engine checkout
 with Docker Compose available, run the following at the repository root.
@@ -25,16 +30,7 @@ with Docker Compose available, run the following at the repository root.
 If you prefer, you can install Redis on your own:
 https://redis.io/topics/quickstart
 
-We assume in this tutorial that redis will be accessible under
-``redis://localhost:6379``
-
-Install the Redis Streams transport and the filesystem storage plugin used
-by this example.
-
-.. code-block:: bash
-
-   python -m pip install "hopeit.engine[redis-streams,fs-storage]"
-
+This tutorial uses Redis at ``redis://localhost:6379``.
 
 Step 3: Create App configuration json file
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -300,50 +296,26 @@ Some of the concepts introduced:
 Step 6: Run the server
 ^^^^^^^^^^^^^^^^^^^^^^
 
-Remember that we will need a Redis instance running and listening on
-localhost:6379 default port for this example to work. Check Step 2 of
-this tutorial if you want to run Redis using Docker.
+With Redis running, return to the project directory containing
+``server.json`` and ``config.json``. Generate the OpenAPI specification.
 
-Go back to folder where ``my_streaming_app`` is located
+.. code-block:: bash
 
-::
+   PYTHONPATH=. uv run hopeit_openapi create \
+     --config-files=server.json,config.json \
+     --api-version=1.0.0 --title="My Streaming App" \
+     --description="Example producer and consumer" --output-file=openapi.json
 
-   cd ..
+Start the server and its stream consumer. The HTTP endpoint listens on
+port 8020.
 
-Lets create openapi.json file for the first time: (If you don’t want to
-enable OpenAPI schema validation, you can skip this step, and remove
-``--api-file`` option when running the server)
+.. code-block:: bash
 
-::
+   PYTHONPATH=. uv run hopeit_server run --start-streams \
+     --config-files=server.json,config.json --api-file=openapi.json
 
-   export PYTHONPATH=. && hopeit_openapi create --config-files=server.json,config.json --output-file=openapi.json
-   API Version: 1.0.0
-   API Title: My Streaming App
-   API Description: My Streaming App Tutorial
-
-Run hopeit server using the following command:
-
-::
-
-    export PYTHONPATH=. && hopeit_server run --start-streams --config-files=server.json,config.json --api-file=openapi.json
-
-Server should be running and listening on port 8020:
-
-::
-
-   2020-07-02 16:36:56,288 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.engine] Starting engine... |
-   ...
-   2020-07-02 16:36:56,357 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.engine] Starting app=my_streaming_app.1x0... |
-   2020-07-02 16:36:56,358 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.streams] Connecting address=redis://localhost:6379... |
-   2020-07-02 16:36:56,361 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.web] POST path=/api/my-streaming-app/1x0/send-message input=<class 'my_streaming_app.data_model.MyData'> |
-   2020-07-02 16:36:56,361 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.web] STREAM path=/mgmt/my-streaming-app/1x0/process-message/[start|stop] |
-   2020-07-02 16:36:56,361 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.web] STREAM start event_name=process-message read_stream=my-stream |
-   2020-07-02 16:36:56,361 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.engine] Starting reading stream... | stream.app_key=my_streaming_app.1x0 | stream.event_name=process-message
-   2020-07-02 16:36:56,361 | DEBUG | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.web] Performing forced garbage collection... |
-   2020-07-02 16:36:56,368 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.streams] Consumer_group already exists read_stream=my-stream consumer_group=process-message-group |
-   2020-07-02 16:36:56,369 | INFO | hopeit.engine 0.1.0 engine hostname 46299 | [hopeit.server.engine] Consuming stream... | stream.app_key=my_streaming_app.1x0 | stream.event_name=process-message | stream.name=my-stream | stream.consumer_group=process-message-group
-   ======== Running on http://0.0.0.0:8020 ========
-   (Press CTRL+C to quit)
+To run without OpenAPI validation, skip generating the specification and omit
+``--api-file`` from the server command.
 
 Step 7: Call the endpoint to submit some data
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -408,12 +380,23 @@ Routing and SHUFFLE
 ^^^^^^^^^^^^^^^^^^^
 
 Match a producer's ``write_stream.name`` to the consumer's
-``read_stream.name`` and check the queues on both sides. ``AUTO`` uses the
-base stream name. Named queues add a suffix and consumers must explicitly list
-the queues they read. ``PROPAGATE`` preserves an incoming named queue across
-a handoff. The default strategy, ``DROP``, uses the outgoing configuration.
-Consumers sharing a group compete for messages. Give independent consumers
-separate groups when each needs a copy.
+``read_stream.name``. A named queue such as ``high-prio`` adds a suffix to
+the base stream name. Consumers list the queues they read in
+``read_stream.queues``. The default queue, ``AUTO``, reads the base stream.
+
+When a consumer publishes to another stream, ``write_stream.queue_strategy``
+controls queue routing. With the default ``DROP``, ``AUTO`` writes to the
+base stream. With ``PROPAGATE``, ``AUTO`` uses the queue name carried by the
+incoming message as the suffix, or writes to the base stream when that name
+is ``AUTO``. An explicitly named outgoing queue selects that suffix with
+either strategy. ``DROP`` records the configured outgoing queue on the
+message for the next handoff. ``PROPAGATE`` keeps the incoming queue name.
+
+Hopeit passes the event's tracking IDs and authentication information to the
+stream transport with either strategy. Each consumer builds a new
+``EventContext`` from the received metadata and its event settings. Consumers
+sharing a group on the same stream compete for messages. Give independent
+consumers separate groups when each needs a copy.
 
 In a GET or POST event with ``SHUFFLE`` in ``__steps__``, the HTTP result
 comes from the steps before the first ``SHUFFLE``. The ``__postprocess__``

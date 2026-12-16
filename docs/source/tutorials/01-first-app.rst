@@ -5,11 +5,13 @@ In this tutorial we will create and run a Hopeit App or microservice
 that has a REST endpoint that returns and object built from provided
 query arguements.
 
-Step 1: Create virtual environment and install hopeit.engine
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Step 1: Set up the project with uv
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Install hopeit.engine: `Installation
-instructions <../quickstart/install.html>`__
+Follow the :doc:`installation guide <../quickstart/install>` to create a
+``uv`` project and add hopeit.engine. Create the files below in that project.
+To run a bundled app from a checkout, follow the Makefile workflow in the
+:doc:`development quick start <../quickstart/dev>`.
 
 Step 2: Create App configuration json file
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -95,22 +97,14 @@ Go back to folder where ``my_app`` is located
 
    cd ..
 
-Run hopeit server using the following command:
+Start the server from the project directory.
 
-::
+.. code-block:: bash
 
-   export PYTHONPATH=. && hopeit_server run --config-files=server.json,config.json
+   PYTHONPATH=. uv run hopeit_server run --config-files=server.json,config.json
 
-Server should be running and listening on port 8020:
-
-::
-
-   2020-06-25 16:35:52,120 | INFO | hopeit.engine 0.1.0 engine hostname 15394 | [hopeit.server.engine] Starting engine... |
-   ...
-   2020-06-25 16:35:52,148 | INFO | hopeit.engine 0.1.0 engine hostname 15394 | [hopeit.server.engine] Starting app=my_app.1x0... |
-   2020-06-25 16:35:52,150 | INFO | hopeit.engine 0.1.0 engine hostname 15394 | [hopeit.server.web] GET path=/api/my-app/1x0/sample-endpoint |
-   ======== Running on http://0.0.0.0:8020 ========
-   (Press CTRL+C to quit)
+The server listens on port 8020 and registers the GET endpoint at
+``/api/my-app/1x0/sample-endpoint``.
 
 Step 6: Call the endpoint
 ^^^^^^^^^^^^^^^^^^^^^^^^^

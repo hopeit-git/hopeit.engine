@@ -5,19 +5,25 @@ Docs: https://hopeitengine.readthedocs.io/en/latest/
 
 ### Engine development README
 
-#### Install locally for apps or plugins development:
-- Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
-- Run from hopeit.engine project root
+#### Set up a development checkout
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run
+the Makefile from the repository root.
+
+```sh
+make dev
 ```
-    make dev
-```
-- Now everything you need is installed in .venv/
-- Then you can create your apps or plugins and run the server
+
+To run the bundled example, follow the
+[development quick start](https://hopeitengine.readthedocs.io/en/latest/quickstart/dev.html).
 
 #### Install from Python Package Index
-Install core hopeit.engine lib:
-```
-pip install "hopeit.engine"
+
+In a new app's `uv` project, add Hopeit as a dependency. See the
+[installation guide](https://hopeitengine.readthedocs.io/en/latest/quickstart/install.html).
+
+```sh
+uv add hopeit.engine
 ```
 
 #### Configure
@@ -29,9 +35,14 @@ pip install "hopeit.engine"
     - See available [plugins](../plugins/)
 
 #### Start http server
-- Example starting a single app/microservice
-```
-    python -m hopeit.server.web --config-files=server-config.json,app-folder/config/app-config.json
+
+Start an app in the prepared checkout environment. The app and plugin modules
+must be importable there. `make dev` installs the bundled apps and plugins.
+For a local app that you have not installed, set `PYTHONPATH` to its source
+directory.
+
+```sh
+uv run --no-sync hopeit_server run --config-files=server-config.json,app-folder/config/app-config.json
 ```
 
 - Additional options:
@@ -45,34 +56,16 @@ pip install "hopeit.engine"
     
 ```
 
-- Example starting a single app that depends on plugins:
-```
-    python engine/server/web.py --config-files=server-config.json,plugin-folder/config/plugin-config.json,app-folder/config/app-config.json
+For an app that depends on a plugin, load its config between the server and app
+configs.
+
+```sh
+uv run --no-sync hopeit_server run \
+  --config-files=server-config.json,plugin-folder/config/plugin-config.json,app-folder/config/app-config.json
 ```
 
 ### Tools for Engine Development
 
-- To install development dependencies, from engine folder run:
-```
-    make dev
-```
-
-- To run tests
-```
-    make test
-```
-
-- To fromat code
-```
-    make format
-```
-
-- To run static code checks (types, style)
-```
-    make lint
-```
-
-- To create distribution library (hopeit.engine)
-```
-    make dist
-```
+From the repository root, use `make test-engine` to run engine tests,
+`make lint-engine` for type and style checks, and `make dist-engine` to build
+the package. Use `make format` to format the repository.

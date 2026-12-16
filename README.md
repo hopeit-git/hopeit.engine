@@ -43,14 +43,15 @@ A comprehensive framework for modular and scalable architectures to develop and 
 
 ### Installation
 
-Typical installation to use `aiohttp` server and command-line utilities.
+Add Hopeit to your `uv` project to use the web server and command-line tools.
+See the [installation guide](docs/source/quickstart/install.rst) to set up a project.
 ```
-pip install hopeit.engine
+uv add hopeit.engine
 ```
 
 To enable stream processing via Redis:
 ```
-pip install hopeit.engine[redis-streams]
+uv add "hopeit.engine[redis-streams]"
 ```
 
 
@@ -62,7 +63,7 @@ pip install hopeit.engine[redis-streams]
 Plugin implementing backend to use Redis for stream processing in `hopeit.engine`.
 
 ```
-pip install hopeit.engine[redis-streams]
+uv add "hopeit.engine[redis-streams]"
 ```
 
 
@@ -71,7 +72,7 @@ pip install hopeit.engine[redis-streams]
 Plugin to invoke other applications based on `hopeit.engine` using http GET and POST requests, with retrying and circuit breaker.
 
 ```
-pip install hopeit.engine[apps-client]
+uv add "hopeit.engine[apps-client]"
 ```
 
 
@@ -80,7 +81,7 @@ pip install hopeit.engine[apps-client]
 Plugin that displays a web page with event dependencies, allowing live monitoring of multiple application instances.
 
 ```
-pip install hopeit.engine[apps-visualizer]
+uv add "hopeit.engine[apps-visualizer]"
 ```
 
 
@@ -89,7 +90,7 @@ pip install hopeit.engine[apps-visualizer]
 Plugin that exposes runtime configuration for servers. Enables hosts to be monitored with `apps-visualizer`.
 
 ```
-pip install hopeit.engine[config-manager]
+uv add "hopeit.engine[config-manager]"
 ```
 
 
@@ -99,7 +100,7 @@ Plugin that can be run in a separate process and parses logs from running hopeit
 entries to a stream allowing live monitoring of applications activity.
 
 ```
-pip install hopeit.engine[log-streamer]
+uv add "hopeit.engine[log-streamer]"
 ```
 
 
@@ -108,7 +109,7 @@ pip install hopeit.engine[log-streamer]
 Python library that exposes helpers to persist data objects to local filesystem.
 
 ```
-pip install hopeit.engine[fs-storage]
+uv add "hopeit.engine[fs-storage]"
 ```
 
 
@@ -117,7 +118,7 @@ pip install hopeit.engine[fs-storage]
 Python library that exposes helpers to persist data objects to Redis.
 
 ```
-pip install hopeit.engine[redis-storage]
+uv add "hopeit.engine[redis-storage]"
 ```
 
 **hopeit.dataframes**
@@ -127,7 +128,7 @@ supporting them as web request and response payloads and transferring them
 through streams.
 
 ```
-pip install hopeit.engine[dataframes]
+uv add "hopeit.engine[dataframes]"
 ```
 
 **AWS Support**
