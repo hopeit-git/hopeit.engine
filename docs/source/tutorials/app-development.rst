@@ -54,10 +54,14 @@ needs validation.
 
 .. code-block:: python
 
-   from typing import Any, cast
-
-   values = cast(dict[str, Any], Payload.to_obj(job))
-   derived: Job = Payload.from_obj({**values, "job_id": "another-job"}, Job)
+   derived: Job = Payload.from_obj(
+       {
+           "job_id": "another-job",
+           "created_dt": job.created_dt,
+           "options": {"retries": job.options.retries},
+       },
+       Job,
+   )
 
 The engine copies mutable payloads before ordinary step calls. Frozen
 dataclasses and dataobjects declared with ``@dataobject(unsafe=True)`` bypass

@@ -44,8 +44,9 @@ metadata and CI.
 - Keep interfaces simple. Require only the inputs the feature needs and document
   their constraints. Avoid "just in case" code. Add optional parameters,
   alternative input formats, or safeguards only for a concrete use case.
-  Follow the existing code structure. If a focused refactor would make the
-  feature easier to add, propose it and explain why.
+  Prefer type annotations to `typing.cast` when an annotation suffices. Follow
+  the existing code structure. If a focused refactor would make the feature
+  easier to add, propose it and explain why.
 
 | Scope | Commands |
 | --- | --- |
