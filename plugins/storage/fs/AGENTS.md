@@ -1,7 +1,13 @@
 # Filesystem storage plugin
 
-This package supplies `FileStorage` for JSON dataobjects and binary files, plus
-reusable storage events. Basic library usage does not require a plugin app config.
+Add this package as a Python dependency to use `FileStorage` for JSON
+dataobjects and binary files.
+To persist a stream in batches, register
+[`hopeit.fs_storage.events.stream_batch_storage`](src/hopeit/fs_storage/events/stream_batch_storage.py)
+as a `STREAM` event's `impl`. It buffers dataobjects and writes them to
+partitioned JSON Lines files. The
+[simple-example app config](../../../apps/examples/simple-example/config/app-config.json)
+uses it for `storage.save_events_fs`.
 
 ## Usage
 
