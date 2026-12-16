@@ -30,7 +30,7 @@ and runs the functions listed in `__steps__`.
 | `engine/test/unit/`, `engine/test/integration/` | Engine tests |
 | `plugins/` | Hopeit app plugins and Python libraries |
 | `apps/examples/`, `apps/tutorials/` | Runnable apps |
-| `docs/source/`, `docs/rfcs/` | Documentation and design proposals |
+| `docs/source/` | Documentation and tutorials |
 
 Run from the repository root. Set up with `make dev` and use `uv run --no-sync`
 in the prepared environment. Use the latest stable supported Python for new
@@ -38,9 +38,9 @@ projects and development. Keep changes compatible with the versions in project
 metadata and CI.
 
 - Before proposing a feature or writing a design proposal, check the current
-  code, configuration, and tests. Check existing RFCs against the implementation.
-  State what you verified and whether the proposal matches current behavior.
-  Ask the maintainers before proceeding if it differs or you cannot confirm the match.
+  code, configuration, and tests. State what you verified and whether the
+  proposal matches current behavior. Ask the maintainers before proceeding
+  if it differs or you cannot confirm the match.
 - Keep interfaces simple. Require only the inputs the feature needs and document
   their constraints. Add optional parameters, alternative input formats, or
   safeguards only for a concrete use case. Follow the existing code structure.
