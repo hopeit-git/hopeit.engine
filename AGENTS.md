@@ -19,6 +19,8 @@ the server and call the endpoint.
   request arguments and responses.
 - [Streams tutorial](docs/source/tutorials/05-streams.rst) shows how to run an
   HTTP producer and its background consumer.
+- Browse [the example apps](apps/examples/) for HTTP endpoints, setup and
+  service events, stream consumers, calls between apps, and dataframe workflows.
 - [Install the package](docs/source/quickstart/install.rst) or
   [run the bundled example from a checkout](docs/source/quickstart/dev.rst).
 
@@ -33,9 +35,10 @@ the server and call the endpoint.
 | `docs/source/`, `docs/rfcs/` | Documentation and design proposals |
 
 Run commands from the repository root. Use `make dev` to set up a checkout and
-`uv run --no-sync` in the prepared environment. Use the latest supported Python
-for development, examples, and guidance (the Makefile defaults to 3.14). Keep
-changes compatible with the Python versions declared in the project and CI.
+`uv run --no-sync` in the prepared environment. Use the latest stable Python
+release supported by hopeit.engine for new projects and development. The
+Makefile defaults to Python 3.14. Keep changes compatible with the Python
+versions declared in the project and CI.
 
 Reuse existing functionality, check RFCs against the implementation, and keep
 unrelated working-tree changes out of commits.
