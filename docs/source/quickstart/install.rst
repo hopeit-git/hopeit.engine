@@ -1,16 +1,19 @@
 Install hopeit.engine
 =====================
 
-For a new project, install ``uv`` and use the latest stable Python release
-supported by hopeit.engine. See the
-`uv installation guide <https://docs.astral.sh/uv/getting-started/installation/>`__
-and the
+For a new project, use the latest stable Python release supported by
+hopeit.engine. See the
 `Hopeit package metadata <https://github.com/hopeit-git/hopeit.engine/blob/master/engine/pyproject.toml>`__.
 
 The ``hopeit.engine`` package includes the web server with OpenAPI support
-and the command-line tools. Create a project with ``uv`` and add Hopeit as a
-dependency. This example assumes ``python3`` points to the interpreter you
-selected. You can also pass its path to ``--python``.
+and the command-line tools. Add it using your project's dependency manager.
+If you use ``pip``, run ``python -m pip install hopeit.engine``.
+
+Hopeit recommends ``uv`` for managing dependencies, and the tutorials use it
+for their commands. Follow the
+`uv installation guide <https://docs.astral.sh/uv/getting-started/installation/>`__
+if you need to install it. This example assumes ``python3`` points to the
+interpreter you selected. You can also pass its path to ``--python``.
 
 .. code-block:: bash
 

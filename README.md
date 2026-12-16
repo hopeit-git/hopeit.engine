@@ -9,12 +9,16 @@ It can run in containers on Kubernetes and can be adapted to serverless stacks.
 
 ### Installation
 
-Add Hopeit to your `uv` project to use the web server and command-line tools.
-See the [installation guide](docs/source/quickstart/install.rst) to set up a project.
+Add `hopeit.engine` as a dependency to use the web server and command-line
+tools. If you use `pip`, run `python -m pip install hopeit.engine`.
+Hopeit uses `uv` for development and recommends it for managing project
+dependencies. In a `uv` project, run the following.
 
 ```sh
 uv add hopeit.engine
 ```
+
+See the [installation guide](docs/source/quickstart/install.rst) to set up a project.
 
 ### Plugins
 
