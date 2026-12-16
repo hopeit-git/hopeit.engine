@@ -77,11 +77,15 @@ metadata and CI.
   compatible, and check the affected HTTP contract or stream route.
   Avoid `from __future__ import annotations` in event modules because the engine
   uses step annotations as runtime types.
-- Log in events. Pass helpers only what they need.
+- Log only in app event code. Use `app_logger()` or `app_extra_logger()` from
+  `hopeit.app.logger` and pass the `EventContext` to log calls. Keep internal
+  helpers and reusable functions free of logging. Pass them only the data or
+  settings they need.
 
 See [app development](docs/source/tutorials/app-development.rst) and
 [stream routing and SHUFFLE](docs/source/tutorials/05-streams.rst#routing-and-shuffle)
-for details. Follow existing internal conventions when editing the engine.
+for details. In engine code, use `hopeit.server.logger` and follow existing
+internal conventions.
 
 ## Plugins
 
