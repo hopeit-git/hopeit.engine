@@ -37,6 +37,9 @@ uv add "hopeit.engine[redis-streams]"
 
 AWS integration plugins are available in the [hopeit.aws repository](https://github.com/hopeit-git/hopeit.aws).
 
+For plugins and examples to build agentic workflows and interactive apps with
+`hopeit.engine`, see the [hopeit.agents repository](https://github.com/hopeit-git/hopeit.agents).
+
 ### Motivation
 
 **Small organizations**: *hopeit.engine* is intended initially to enable small organizations and companies, which don't have a huge software development infrastructure, to create new systems with the benefits of microservices: quick to develop, simple and small, easy to maintain and operate. These characteristics allow also migration of existing systems piece by piece to microservices. But that's not all: *hopeit.engine* adds a few features and good practices that all production-grade microservices must have out-of-the-box: modularity, scalability, logging, tracking/tracing, stream processing, metrics and monitoring. 
