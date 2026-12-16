@@ -12,10 +12,15 @@ This library is part of hopeit.engine:
 pip install hopeit.engine[apps-client]
 ```
 
-### Config app_connection section in your app to use this client implementation:
+## Configure app connections
 
-Configre a connection in `app_connections` section and specify which events to invoke
-inside `event.connections` section:
+`client-example` declares `hopeit.apps-client` as a Python dependency in its
+[project manifest](https://github.com/hopeit-git/hopeit.engine/blob/master/apps/examples/client-example/pyproject.toml).
+Its [app config](https://github.com/hopeit-git/hopeit.engine/blob/master/apps/examples/client-example/config/app-config.json)
+registers `hopeit.apps_client.AppsClient` under `app_connections` and lists the
+allowed targets under each calling event's `connections`.
+
+In your own app, define the target app and event in the same way.
 
 ```
     ...
@@ -43,19 +48,20 @@ inside `event.connections` section:
     }
 ```
 
-To configure `apps-client` add a settings section like this to app config file:
+Configure the connection under the same key in the app's `settings`.
 ```
     ...
 
     "settings": {
-        "simple_example_conn": {
+        "target-app-conn": {
             "connection_str": "http://host1,http://host2"
         }
     }
 
 ```
 
-The only required setting is `connection_str` but many other values can be configured:
+`connection_str` is required. The bundled client example adds optional settings
+under its `simple_example_conn` key.
 
 ```
     ...
@@ -81,18 +87,19 @@ The only required setting is `connection_str` but many other values can be confi
 
 ### Usage
 
-Invoking target-app target-event from your application code:
+Call the configured target with `app_call`.
 
 ```
     from hopeit.app.client import app_call
 
     ...
 
-    def my_event(payload: ..., context: EventContext) -> ...:
+    async def my_event(payload: ..., context: EventContext) -> ResponseDataType:
         response = await app_call(
             "target-app-conn", event="target-event",
-            datatype=ResposeDataType, payload=..., context=context
+            datatype=ResponseDataType, payload=payload, context=context
         )
+        return response
     ...
 
 ```

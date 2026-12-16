@@ -224,7 +224,17 @@ A few examples of how microservices can be architected using *hopeit.engine*
 
 **Server**: a group of Apps and Plugins, a server configuration file plus an OpenAPI specification file can run together using hopeit.server.web module.
 
-Check [Simple Example Application](apps/examples/simple-example) for examples of supported event types, steps, configuration and OpenAPI specification files. 
+### Example apps
+
+- [simple-example](apps/examples/simple-example/) demonstrates HTTP and multipart
+  endpoints, OpenAPI contracts, setup events, services, and streams.
+- [client-example](apps/examples/client-example/) demonstrates calls between
+  Hopeit apps and typed responses.
+- [dataframes-example](apps/examples/dataframes-example/) demonstrates typed
+  dataframe and dataset workflows.
+
+Follow the [checkout quick start](docs/source/quickstart/dev.rst) to run
+`simple-example`.
 
 
 ### A Simple Microservice
@@ -255,7 +265,7 @@ If an external request triggers a process that requires background tasks to run,
 
 ![hopeit.engine QA](https://github.com/hopeit-git/hopeit.engine/workflows/hopeit.engine%20QA/badge.svg)
 
-> - Tested on Python 3.10, 3.11, 3.12, 3.13 and 3.14
+> - Tested on Python 3.11, 3.12, 3.13 and 3.14
 > - Types and code style checks with [*mypy*](https://pypi.org/project/mypy), [*ruff*](https://github.com/astral-sh/ruff)
 > - *hopeit.engine* unit tested using [*pytest*](https://pypi.org/project/pytest/), required coverage > 90%
 > - HTTP server integration tests using [*pytest_aiohttp*](https://pypi.org/project/pytest-aiohttp/)
