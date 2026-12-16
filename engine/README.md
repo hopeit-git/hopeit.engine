@@ -5,19 +5,25 @@ Docs: https://hopeitengine.readthedocs.io/en/latest/
 
 ### Engine development README
 
-#### Install locally for apps or plugins development:
-- Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
-- Run from hopeit.engine project root
+#### Set up a development checkout
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run
+the Makefile from the repository root.
+
+```sh
+make dev
 ```
-    make dev
-```
-- Now everything you need is installed in .venv/
-- Then you can create your apps or plugins and run the server
+
+To run the bundled example, follow the
+[development quick start](https://hopeitengine.readthedocs.io/en/latest/quickstart/dev.html).
 
 #### Install from Python Package Index
-Install core hopeit.engine lib:
-```
-pip install "hopeit.engine"
+
+In a new app's `uv` project, add Hopeit as a dependency. See the
+[installation guide](https://hopeitengine.readthedocs.io/en/latest/quickstart/install.html).
+
+```sh
+uv add hopeit.engine
 ```
 
 #### Configure
@@ -29,9 +35,14 @@ pip install "hopeit.engine"
     - See available [plugins](../plugins/)
 
 #### Start http server
-- Example starting a single app/microservice
-```
-    python -m hopeit.server.web --config-files=server-config.json,app-folder/config/app-config.json
+
+Start an app in the prepared checkout environment. The app and plugin modules
+must be importable there. `make dev` installs the bundled apps and plugins.
+For a local app that you have not installed, set `PYTHONPATH` to its source
+directory.
+
+```sh
+uv run --no-sync hopeit_server run --config-files=server-config.json,app-folder/config/app-config.json
 ```
 
 - Additional options:
@@ -45,34 +56,43 @@ pip install "hopeit.engine"
     
 ```
 
-- Example starting a single app that depends on plugins:
-```
-    python engine/server/web.py --config-files=server-config.json,plugin-folder/config/plugin-config.json,app-folder/config/app-config.json
+For an app that depends on a plugin, load its config between the server and app
+configs.
+
+```sh
+uv run --no-sync hopeit_server run \
+  --config-files=server-config.json,plugin-folder/config/plugin-config.json,app-folder/config/app-config.json
 ```
 
 ### Tools for Engine Development
 
-- To install development dependencies, from engine folder run:
-```
-    make dev
-```
+From the repository root, use `make test-engine` to run engine tests,
+`make lint-engine` for type and style checks, and `make dist-engine` to build
+the package. Use `make format` to format the repository.
 
-- To run tests
-```
-    make test
-```
+### Version bumps and release notes
 
-- To fromat code
-```
-    make format
-```
+Use the target branch's engine version as the starting point. While Hopeit uses
+`0.x` versions, a PR that adds functionality bumps the minor version and resets
+the patch number. Minor releases can include breaking changes. A fix without
+new functionality usually bumps the patch version.
 
-- To run static code checks (types, style)
-```
-    make lint
-```
+Commit or stash local changes before running the bump. The command requires a
+clean Git checkout. Use `git stash --include-untracked` to set aside local
+files such as a generated `uv.lock`. From the repository root, run
+`make bump-version VERSION=<version>` in the environment prepared by `make dev`.
+Replace `<version>` with the agreed release version, including its prerelease
+suffix when applicable. The command updates the engine, workspace, plugins,
+and examples together, including their current-version dependency pins.
 
-- To create distribution library (hopeit.engine)
-```
-    make dist
-```
+A version change also changes defaults in generated files. The command runs
+`make update-examples-api` and `make schemas`. Include those generated updates
+in the PR. If generation fails, fix the cause and rerun
+`make update-examples-api schemas`. To restart from the last commit, stash the
+incomplete bump first. The app API version uses the engine's major and minor
+numbers, so review example API routes and their consumers after a minor bump.
+
+Add a `Version <version>` section for each new version at the top of
+[release-notes.rst](https://github.com/hopeit-git/hopeit.engine/blob/master/docs/source/release-notes.rst).
+Summarize changes under the affected engine, plugin, or example sections and
+call out any breaking changes and the steps users need to migrate.

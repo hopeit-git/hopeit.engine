@@ -9,14 +9,15 @@ Also you’ll see how to access the web interface which hopeit.engine
 provides out of the box, to visualize the your API docs and interact
 with your endpoints directly.
 
-\*You can use the same files created on the previous tutorial and jump
-to [Step 5: Adds OpenAPI json-schema validation and API docs]
+You can reuse the project and configuration from the
+:doc:`first app tutorial <01-first-app>`. Stop that server with ``Ctrl+C``
+before going to step 5 to update the handler.
 
-Step 1: Create virtual environment and install hopeit.engine
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Step 1: Set up the project with uv
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Install hopeit.engine: `Installation
-instructions <../quickstart/install.html>`__
+For a new project, follow the :doc:`installation guide <../quickstart/install>`
+to create a ``uv`` project and add hopeit.engine.
 
 Step 2: Create App configuration json file
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -125,18 +126,24 @@ could allways write the entire definition of the endpoint as a python
 ``dict`` following the OpenAPI standard. *CommonMark syntax MAY be used
 for rich text representation.*
 
-Finally, in order to obtain the ``openapi.json`` file run from the root
-of the project:
+From the project directory containing ``server.json`` and ``config.json``,
+generate the OpenAPI file.
 
-.. code:: bash
+.. code-block:: bash
 
-   export PYTHONPATH=./ && hopeit_openapi create --config-files=server.json,config.json --api-version=1.0.1 --title="Sample endpoint" --description="sample-endpoint app with OpenAPI validation and API docs" --output-file=api/openpai.json
+   mkdir -p api
+   PYTHONPATH=. uv run hopeit_openapi create \
+     --config-files=server.json,config.json \
+     --api-version=1.0.0 --title="Sample endpoint" \
+     --description="Example app with OpenAPI validation" \
+     --output-file=api/openapi.json
 
-Now you can run the app with OpenAPI enabled
+Start the app with the generated specification to enable OpenAPI validation.
 
-.. code:: bash
+.. code-block:: bash
 
-   export PYTHONPATH=./ && hopeit_server run --config-files=server.json,config.json --api-file=api/openpai.json
+   PYTHONPATH=. uv run hopeit_server run \
+     --config-files=server.json,config.json --api-file=api/openapi.json
 
 Step 6: Enable OpenAPI documentation page:
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -156,17 +163,12 @@ section to set the path for the API docs.
        }
    }
 
-Now you can run your app with json-schema validation and API docs
-enabled in ``/api/docs``:
+Restart the server with the same ``uv run`` command and open
+`the API documentation page <http://localhost:8020/api/docs>`__.
 
-.. code:: bash
-
-   export PYTHONPATH=./ && hopeit_server ---files=server.json,config.json --api-file=api/openpai.json
-
-Done! point your browser to http://localhost:8020/api/docs
-
-Step 6: Call the endpoint from API Docs page:
+Step 7: Call the endpoint from the API docs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#TODO: Add snapshot
+Try ``sample-endpoint`` with ``payload=hopeit`` and ``number=2``. The
+response has ``text`` set to ``HOPEIT`` and ``length`` set to ``8``.
 

@@ -1,37 +1,32 @@
 Install hopeit.engine
 =====================
 
-The following will install core hopeit.engine componentes plus the dependencies to create an run a web server with Open
-API support and the Command Line interface tools to run a server and manage APIs.
+For a new project, use the latest stable Python release supported by
+hopeit.engine. See the
+`Hopeit package metadata <https://github.com/hopeit-git/hopeit.engine/blob/master/engine/pyproject.toml>`__.
 
-hopeit.engine requires:
+The ``hopeit.engine`` package includes the web server with OpenAPI support
+and the command-line tools. Add it using your project's dependency manager.
+If you use ``pip``, run ``python -m pip install hopeit.engine``.
 
-* Python 3.10.x or newer
-
-1 - To install hopeit.engine with web server and command line interface support using pip on a virtual environment:
-
-.. code-block:: bash
-
- python -m venv venv
- source venv/bin/activate
- pip install "hopeit.engine"
- pip install "hopeit.engine[web]"
- pip install "hopeit.engine[cli]"
-
-2 - Optionally to enable Redis Streams, a plugin needs to be installed:
+Hopeit recommends ``uv`` for managing dependencies, and the tutorials use it
+for their commands. Follow the
+`uv installation guide <https://docs.astral.sh/uv/getting-started/installation/>`__
+if you need to install it. This example assumes ``python3`` points to the
+interpreter you selected. You can also pass its path to ``--python``.
 
 .. code-block:: bash
 
- pip install "hopeit.engine[redis-streams]"
+   uv init --python "$(command -v python3)" hopeit-demo
+   cd hopeit-demo
+   uv add hopeit.engine
 
-
-3 - To install in development mode (linked to source):
+If your app uses Redis Streams, install the optional transport plugin.
 
 .. code-block:: bash
 
- python -m venv venv
- source venv/bin/activate
- git clone https://github.com/hopeit-git/hopeit.engine.git
- cd hopeit.engine
- make install
+   uv add "hopeit.engine[redis-streams]"
 
+Use ``uv run`` to run Hopeit commands in this project. Continue with the
+:doc:`first app tutorial <../tutorials/01-first-app>`. To work from a checkout,
+use the Makefile commands in the :doc:`development quick start <dev>`.

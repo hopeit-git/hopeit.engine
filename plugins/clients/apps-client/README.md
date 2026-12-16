@@ -12,87 +12,64 @@ This library is part of hopeit.engine:
 pip install hopeit.engine[apps-client]
 ```
 
-### Config app_connection section in your app to use this client implementation:
+## Configure app connections
 
-Configre a connection in `app_connections` section and specify which events to invoke
-inside `event.connections` section:
+`client-example` declares `hopeit.apps-client` as a Python dependency in its
+[project manifest](https://github.com/hopeit-git/hopeit.engine/blob/master/apps/examples/client-example/pyproject.toml).
 
-```
-    ...
-    "app_connections": {
-        "target-app-conn": {
-            "name": "target-app",
-            "version": "1.0",
-            "client": "hopeit.apps_client.AppsClient"
-        }
-    },
-    ...
+Register a connection under `app_connections`, configure its required
+`connection_str` under the same key in `settings`, and list the allowed
+targets in the calling event's `connections`. These are the relevant sections
+of an app config.
 
-    "events": {
-        "my-event": {
-            ...
-            "connections": [
-                {
-                    "app_connection": "target-app-conn",
-                    "event": "target-event",
-                    "type": "GET"
-                }
-            ],
-            ...
-        }
+```json
+{
+  "app_connections": {
+    "target-app-conn": {
+      "name": "target-app",
+      "version": "1.0",
+      "client": "hopeit.apps_client.AppsClient"
     }
-```
-
-To configure `apps-client` add a settings section like this to app config file:
-```
-    ...
-
-    "settings": {
-        "simple_example_conn": {
-            "connection_str": "http://host1,http://host2"
-        }
+  },
+  "settings": {
+    "target-app-conn": {
+      "connection_str": "http://target.example"
     }
-
-```
-
-The only required setting is `connection_str` but many other values can be configured:
-
-```
-    ...
-
-    "settings": {
-        "simple_example_conn": {
-            "connection_str": "${HOPEIT_SIMPLE_EXAMPLE_HOSTS}",
-            "circuit_breaker_open_failures": 10,
-            "circuit_breaker_failure_reset_seconds": 90.0,
-            "circuit_breaker_open_seconds": 60.0,
-            "retries": 2,
-            "retry_backoff_ms": 10,
-            "ssl": true,
-            "max_connections": 100,
-            "max_connections_per_host": 0,
-            "dns_cache_ttl": 10,
-            "routes_override": {
-                "__list-somethings": "simple-example/${HOPEIT_APPS_ROUTE_VERSION}/list-somethings"
-            }
+  },
+  "events": {
+    "my-event": {
+      "type": "GET",
+      "connections": [
+        {
+          "app_connection": "target-app-conn",
+          "event": "target-event",
+          "type": "GET"
         }
+      ]
     }
+  }
+}
 ```
+
+For retry, circuit breaker, and route override settings, see
+`simple_example_conn` in the
+[bundled client example config](https://github.com/hopeit-git/hopeit.engine/blob/master/apps/examples/client-example/config/app-config.json).
 
 ### Usage
 
-Invoking target-app target-event from your application code:
+Call the configured target with `app_call`.
 
 ```
     from hopeit.app.client import app_call
 
     ...
 
-    def my_event(payload: ..., context: EventContext) -> ...:
+    async def my_event(payload: ..., context: EventContext) -> ResponseDataType:
         response = await app_call(
             "target-app-conn", event="target-event",
-            datatype=ResposeDataType, payload=..., context=context
+            datatype=ResponseDataType, payload=payload, context=context
         )
+        return response
     ...
 
 ```
