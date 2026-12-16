@@ -11,8 +11,8 @@ event for Redis authentication and blocking connection-pool configuration.
   the custom connection factory through `setup_redis_pool`.
 - Configure producer/consumer names, named queues, and consumer groups in the app
   events. Follow [the streaming example](../../../apps/examples/simple-example/config/app-config.json)
-  and the root guide's routing and SHUFFLE guidance. Start background consumers
-  with `--start-streams`.
+  and the [routing and SHUFFLE guidance](../../../docs/source/tutorials/05-streams.rst#routing-and-shuffle).
+  Start background consumers with `--start-streams`.
 - Treat broker read timeout, pool/socket timeouts, and event processing timeout as
   separate settings. Check the broker and routing before increasing them.
 

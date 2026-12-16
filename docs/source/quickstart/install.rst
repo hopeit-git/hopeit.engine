@@ -1,37 +1,23 @@
 Install hopeit.engine
 =====================
 
-The following will install core hopeit.engine componentes plus the dependencies to create an run a web server with Open
-API support and the Command Line interface tools to run a server and manage APIs.
+hopeit.engine requires Python 3.11 or later. Use the latest supported Python
+for new projects. The ``hopeit.engine`` package includes the web server with
+OpenAPI support and the command-line tools.
 
-hopeit.engine requires:
-
-* Python 3.10.x or newer
-
-1 - To install hopeit.engine with web server and command line interface support using pip on a virtual environment:
+Install it in a virtual environment.
 
 .. code-block:: bash
 
- python -m venv venv
- source venv/bin/activate
- pip install "hopeit.engine"
- pip install "hopeit.engine[web]"
- pip install "hopeit.engine[cli]"
+   python -m venv .venv
+   source .venv/bin/activate
+   python -m pip install "hopeit.engine"
 
-2 - Optionally to enable Redis Streams, a plugin needs to be installed:
+If your app uses Redis Streams, install the optional transport plugin.
 
 .. code-block:: bash
 
- pip install "hopeit.engine[redis-streams]"
+   python -m pip install "hopeit.engine[redis-streams]"
 
-
-3 - To install in development mode (linked to source):
-
-.. code-block:: bash
-
- python -m venv venv
- source venv/bin/activate
- git clone https://github.com/hopeit-git/hopeit.engine.git
- cd hopeit.engine
- make install
-
+Continue with the :doc:`first app tutorial <../tutorials/01-first-app>` or
+:doc:`set up a development checkout and run the bundled example <dev>`.

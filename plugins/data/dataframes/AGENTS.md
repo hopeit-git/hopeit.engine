@@ -2,7 +2,8 @@
 
 This plugin supplies typed Polars containers and persisted dataset/datablock
 references. Its Hopeit app initializes serialization and the storage registry.
-Use the root guide for general dataobject and event conventions.
+See [app development](../../../docs/source/tutorials/app-development.rst) for
+general dataobject and event conventions.
 
 ## Usage
 

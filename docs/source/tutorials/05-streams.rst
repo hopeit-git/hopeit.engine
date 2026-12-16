@@ -15,15 +15,12 @@ instructions <../quickstart/install.html>`__
 Step 2: Install and start Redis
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-In order to create STREAM events in your app, you need an Redis instance
-or cluster. You can run Redis in docker, from ``/docker`` folder in
-hopeit.engine project, using docker-compose:
+To run STREAM events, start a Redis instance. From a hopeit.engine checkout
+with Docker Compose available, run the following at the repository root.
 
-::
+.. code-block:: bash
 
-   pip install docker-compose
-   cd docker
-   docker-compose up -d redis
+   make start-redis
 
 If you prefer, you can install Redis on your own:
 https://redis.io/topics/quickstart
@@ -31,11 +28,12 @@ https://redis.io/topics/quickstart
 We assume in this tutorial that redis will be accessible under
 ``redis://localhost:6379``
 
-We also need to install hopeit.engine using [redis-streams] extra plugin:
+Install the Redis Streams transport and the filesystem storage plugin used
+by this example.
 
 .. code-block:: bash
 
- pip install "hopeit.engine[redis-streams]"
+   python -m pip install "hopeit.engine[redis-streams,fs-storage]"
 
 
 Step 3: Create App configuration json file
@@ -74,7 +72,7 @@ Create a file named ``config.json`` with the following contents
 
 We’ve defined 2 events:
 
--  send-message, a GET endpoint that will publish data to a stream named
+-  send-message, a POST endpoint that will publish data to a stream named
    “my-stream”.
 -  process-message, a STREAM event that will read events from
    “my-stream” and do something.
@@ -406,6 +404,33 @@ We can see also that the engine will log STATS entries with information
 about a running STREAM event, in order to proper monitor how are they
 working.
 
+Routing and SHUFFLE
+^^^^^^^^^^^^^^^^^^^
+
+Match a producer's ``write_stream.name`` to the consumer's
+``read_stream.name`` and check the queues on both sides. ``AUTO`` uses the
+base stream name. Named queues add a suffix and consumers must explicitly list
+the queues they read. ``PROPAGATE`` preserves an incoming named queue across
+a handoff. The default strategy, ``DROP``, uses the outgoing configuration.
+Consumers sharing a group compete for messages. Give independent consumers
+separate groups when each needs a copy.
+
+In a GET or POST event with ``SHUFFLE`` in ``__steps__``, the HTTP result
+comes from the steps before the first ``SHUFFLE``. The ``__postprocess__``
+hook can modify that response. The engine creates the producer and stream
+consumer stages from the same handler module. Streams carry payloads to the
+later steps in the background. Start consumers with ``--start-streams``.
+Use ``Spawn[T]`` to yield multiple payloads from an async generator.
+
+For custom stream identity, declare
+``@dataobject(event_id="job_id", event_ts="created_dt")`` using fields on
+the payload. With plain ``@dataobject``, ``event_id()`` generates a new
+UUID each time and ``event_ts()`` returns ``None``.
+
+When diagnosing a timeout, check stream routing, broker health, payload size,
+and event-loop blocking. Broker reads, sockets, stream processing, and HTTP
+responses have separate timeout settings.
+
 Streams management
 ^^^^^^^^^^^^^^^^^^
 
@@ -424,6 +449,6 @@ And you can restart execution using
 
    curl -i localhost:8020/mgmt/my-streaming-app/1x0/process-message/start
 
-When restarting execution, all unconsumed events in Redis will be
-processed. Activity about stopping and starting stream process will be
-logged.
+On restart, the consumer reads messages Redis has yet to deliver to its
+consumer group. Previously delivered messages awaiting acknowledgement stay
+pending. The engine logs stream start and stop activity.

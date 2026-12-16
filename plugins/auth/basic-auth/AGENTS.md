@@ -18,8 +18,8 @@ refresh, logout, and token-decoding events.
 ## Development
 
 Preserve token expiration, renewal, refresh-cookie, and logout behavior when
-changing event handlers. Follow [the existing tests](test/unit/) and the root
-guide's app logging conventions.
+changing event handlers. Follow [the existing tests](test/unit/) and the
+[event logging guidance](../../../docs/source/tutorials/app-development.rst#event-logging).
 
 Run from the repository root:
 
