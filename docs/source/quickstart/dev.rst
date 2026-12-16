@@ -24,7 +24,8 @@ engine, plugins, and examples from the checkout. Use ``uv run --no-sync`` for
 individual commands in this prepared environment. ``run-simple-example``
 starts ``hopeit_server`` with the server configuration first, the plugin
 configurations next, and the app configuration last. It also starts the
-stream consumers. Open
+stream consumers. The target loads the Redis Streams setup config and defaults
+to empty Redis credentials for local development. Open
 `the example's API documentation <http://localhost:8020/api/docs>`__.
 
 To debug the app in VS Code, select the checkout's ``.venv`` interpreter and
@@ -42,10 +43,14 @@ debugger.
          "request": "launch",
          "module": "hopeit.server.web",
          "console": "integratedTerminal",
+         "env": {
+           "REDIS_USERNAME": "",
+           "REDIS_PASSWORD": ""
+         },
          "args": [
            "--port=8020",
            "--start-streams",
-           "--config-files=engine/config/dev-local.json,plugins/auth/basic-auth/config/plugin-config.json,plugins/ops/config-manager/config/plugin-config.json,apps/examples/simple-example/config/app-config.json",
+           "--config-files=engine/config/dev-local.json,plugins/streams/redis/config/plugin-config.json,plugins/auth/basic-auth/config/plugin-config.json,plugins/ops/config-manager/config/plugin-config.json,apps/examples/simple-example/config/app-config.json",
            "--api-file=apps/examples/simple-example/api/openapi.json"
          ],
          "cwd": "${workspaceFolder}"

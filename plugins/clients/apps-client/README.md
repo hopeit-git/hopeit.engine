@@ -16,74 +16,44 @@ pip install hopeit.engine[apps-client]
 
 `client-example` declares `hopeit.apps-client` as a Python dependency in its
 [project manifest](https://github.com/hopeit-git/hopeit.engine/blob/master/apps/examples/client-example/pyproject.toml).
-Its [app config](https://github.com/hopeit-git/hopeit.engine/blob/master/apps/examples/client-example/config/app-config.json)
-registers `hopeit.apps_client.AppsClient` under `app_connections` and lists the
-allowed targets under each calling event's `connections`.
 
-In your own app, define the target app and event in the same way.
+Register a connection under `app_connections`, configure its required
+`connection_str` under the same key in `settings`, and list the allowed
+targets in the calling event's `connections`. These are the relevant sections
+of an app config.
 
-```
-    ...
-    "app_connections": {
-        "target-app-conn": {
-            "name": "target-app",
-            "version": "1.0",
-            "client": "hopeit.apps_client.AppsClient"
-        }
-    },
-    ...
-
-    "events": {
-        "my-event": {
-            ...
-            "connections": [
-                {
-                    "app_connection": "target-app-conn",
-                    "event": "target-event",
-                    "type": "GET"
-                }
-            ],
-            ...
-        }
+```json
+{
+  "app_connections": {
+    "target-app-conn": {
+      "name": "target-app",
+      "version": "1.0",
+      "client": "hopeit.apps_client.AppsClient"
     }
-```
-
-Configure the connection under the same key in the app's `settings`.
-```
-    ...
-
-    "settings": {
-        "target-app-conn": {
-            "connection_str": "http://host1,http://host2"
-        }
+  },
+  "settings": {
+    "target-app-conn": {
+      "connection_str": "http://target.example"
     }
-
-```
-
-`connection_str` is required. The bundled client example adds optional settings
-under its `simple_example_conn` key.
-
-```
-    ...
-
-    "settings": {
-        "simple_example_conn": {
-            "connection_str": "${HOPEIT_SIMPLE_EXAMPLE_HOSTS}",
-            "circuit_breaker_open_failures": 10,
-            "circuit_breaker_failure_reset_seconds": 90.0,
-            "circuit_breaker_open_seconds": 60.0,
-            "retries": 2,
-            "retry_backoff_ms": 10,
-            "ssl": true,
-            "max_connections": 100,
-            "max_connections_per_host": 0,
-            "dns_cache_ttl": 10,
-            "routes_override": {
-                "__list-somethings": "simple-example/${HOPEIT_APPS_ROUTE_VERSION}/list-somethings"
-            }
+  },
+  "events": {
+    "my-event": {
+      "type": "GET",
+      "connections": [
+        {
+          "app_connection": "target-app-conn",
+          "event": "target-event",
+          "type": "GET"
         }
+      ]
     }
+  }
+}
 ```
+
+For retry, circuit breaker, and route override settings, see
+`simple_example_conn` in the
+[bundled client example config](https://github.com/hopeit-git/hopeit.engine/blob/master/apps/examples/client-example/config/app-config.json).
 
 ### Usage
 

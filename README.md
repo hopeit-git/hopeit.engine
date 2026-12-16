@@ -1,141 +1,41 @@
 # hopeit.engine
 
-A comprehensive framework for modular and scalable architectures to develop and serve modern Microservices-based AI/Machine Learning applications
-
-
-**hopeit.engine** for Microservices development:
-
-* Handles communication between the services in a synchronous or asynchronous way without the need of complex infrastructure setup.
-
-* Enforces best practices like API and messages schema management, testing, tracing, logging, monitoring and reusability of components.
-
-* Allows deploying to common stack like Kubernetes on any Cloud Infrastructure Provider. It can also be adapted to serverless stacks.
-
-
-**hopeit.engine** for AI scenarios:
-
-* Designed to facilitate the implementation of complex Machine Learning systems. 
-
-* Enables Machine Learning scenarios providing ways to manage and store datasets and artifacts.
-
-* Helps ensuring consistency between model training, testing and inference times, a common Machine Learning challenge in production systems.
-
-* Based on Python, which gives access to numerous AI libraries and tools.
-
-
-**hopeit.engine** drives development speed:
-
-* Enforced modular design ensure less duplication and zero-boilerplate code: focus development on your product or platform needs
-  
-* Open-source, easy to learn and apply to new scenarios with reduced on-board times
-
-
-**Microservices with Data Streams**
-
-*hopeit.engine* is a library and runtime that allows development and deployment of event-driven applications in Python. It provides a way to create APIs, orchestrate workflows using data streams, test, deploy and scale services. It also provides a flexible way to design, understand, run and visualize your apps, events and data dependencies.
+*hopeit.engine* is a Python library and runtime for event-driven microservices
+and machine learning applications. It provides HTTP APIs, stream processing,
+typed payloads and datasets, and tools to test, monitor, and visualize apps.
+It can run in containers on Kubernetes and can be adapted to serverless stacks.
 
 ![Apps Visualizer](docs/source/readme/apps-visualizer.png)
-
-**Fast and Robust**: it relies on `pydantic 2.x` for dataclasses serialization and schemas, on `aiohttp` for web services and supports pluggable stream managers to connect to your preferred event queue like `Redis Streams`. It is async by default and performance is comparable to REST frameworks like `FastAPI`.
-
-**Data-driven & AI Applications**: it is particularly well-suited for running data-driven applications like machine-learning training and serving thanks to the tight integration with `polars` using the `hopeit.dataframes` plugin, allowing serialization and data transfer via endpoints and streams.
-
 
 ### Installation
 
 Add Hopeit to your `uv` project to use the web server and command-line tools.
 See the [installation guide](docs/source/quickstart/install.rst) to set up a project.
-```
+
+```sh
 uv add hopeit.engine
 ```
 
-To enable stream processing via Redis:
-```
+### Plugins
+
+Install plugins as extras. For example, add Redis Streams to your project.
+
+```sh
 uv add "hopeit.engine[redis-streams]"
 ```
 
+| Extra | Purpose | Guide |
+| --- | --- | --- |
+| `redis-streams` | Publish and consume events with Redis Streams. | [Redis Streams](plugins/streams/redis/README.md) |
+| `apps-client` | Call other Hopeit apps over HTTP with retries and circuit breaking. | [Apps client](plugins/clients/apps-client/README.md) |
+| `apps-visualizer` | View event dependencies and live activity. | [Apps visualizer](plugins/ops/apps-visualizer/README.md) |
+| `config-manager` | Expose runtime configuration for tools such as apps-visualizer. | [Config manager](plugins/ops/config-manager/README.md) |
+| `log-streamer` | Publish application logs to a stream for live monitoring. | [Log streamer](plugins/ops/log-streamer/README.md) |
+| `fs-storage` | Store dataobjects on the local filesystem. | [Filesystem storage](plugins/storage/fs/README.md) |
+| `redis-storage` | Store dataobjects in Redis. | [Redis storage](plugins/storage/redis/README.md) |
+| `dataframes` | Use typed Polars dataframes in HTTP and stream payloads. | [Dataframes](plugins/data/dataframes/README.md) |
 
-#### Supported Plugins:
-
-
-**hopeit.redis_streams**
-
-Plugin implementing backend to use Redis for stream processing in `hopeit.engine`.
-
-```
-uv add "hopeit.engine[redis-streams]"
-```
-
-
-**hopeit.apps_client**
-
-Plugin to invoke other applications based on `hopeit.engine` using http GET and POST requests, with retrying and circuit breaker.
-
-```
-uv add "hopeit.engine[apps-client]"
-```
-
-
-**hopeit.apps_visualizer**
-
-Plugin that displays a web page with event dependencies, allowing live monitoring of multiple application instances.
-
-```
-uv add "hopeit.engine[apps-visualizer]"
-```
-
-
-**hopeit.config_manager**
-
-Plugin that exposes runtime configuration for servers. Enables hosts to be monitored with `apps-visualizer`.
-
-```
-uv add "hopeit.engine[config-manager]"
-```
-
-
-**hopeit.log_streamer**
-
-Plugin that can be run in a separate process and parses logs from running hopeit apps, publishing relevant
-entries to a stream allowing live monitoring of applications activity.
-
-```
-uv add "hopeit.engine[log-streamer]"
-```
-
-
-**hopeit.fs_storage**
-
-Python library that exposes helpers to persist data objects to local filesystem.
-
-```
-uv add "hopeit.engine[fs-storage]"
-```
-
-
-**hopeit.redis_storage**
-
-Python library that exposes helpers to persist data objects to Redis.
-
-```
-uv add "hopeit.engine[redis-storage]"
-```
-
-**hopeit.dataframes**
-
-Plugin to work with `polars` dataframes as they were dataobjects,
-supporting them as web request and response payloads and transferring them
-through streams.
-
-```
-uv add "hopeit.engine[dataframes]"
-```
-
-**AWS Support**
-
-Plugins supporting integration with *Amazon Web Services* can be found in 
-[*hopeit.aws*](https://github.com/hopeit-git/hopeit.aws) repository.
-
+AWS integration plugins are available in the [hopeit.aws repository](https://github.com/hopeit-git/hopeit.aws).
 
 ### Motivation
 
@@ -182,7 +82,6 @@ FandS AI, uses **hopeit.engine** to develop and deploy the ML and business logic
 
 ## Features
 
-- Enables the development of microservices in Python (3.10+).
 - Provides a web server for API endpoints. *
 - OpenAPI schema validation and docs. *
 - Inter-app connectivity via http client with retrying and circuit breaker. *
@@ -266,7 +165,7 @@ If an external request triggers a process that requires background tasks to run,
 
 ![hopeit.engine QA](https://github.com/hopeit-git/hopeit.engine/workflows/hopeit.engine%20QA/badge.svg)
 
-> - Tested on Python 3.11, 3.12, 3.13 and 3.14
+> - The [QA workflow](.github/workflows/hopeit-engine-qa.yml) lists the Python versions tested in CI.
 > - Types and code style checks with [*mypy*](https://pypi.org/project/mypy), [*ruff*](https://github.com/astral-sh/ruff)
 > - *hopeit.engine* unit tested using [*pytest*](https://pypi.org/project/pytest/), required coverage > 90%
 > - HTTP server integration tests using [*pytest_aiohttp*](https://pypi.org/project/pytest-aiohttp/)

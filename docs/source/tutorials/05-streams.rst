@@ -31,6 +31,9 @@ If you prefer, you can install Redis on your own:
 https://redis.io/topics/quickstart
 
 This tutorial uses Redis at ``redis://localhost:6379``.
+Follow the :doc:`Redis Streams quick start <../quickstart/redis>` to copy the
+plugin config as ``redis-plugin-config.json`` and set ``REDIS_USERNAME``
+and ``REDIS_PASSWORD`` in the app's environment.
 
 Step 3: Create App configuration json file
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -306,13 +309,14 @@ With Redis running, return to the project directory containing
      --api-version=1.0.0 --title="My Streaming App" \
      --description="Example producer and consumer" --output-file=openapi.json
 
-Start the server and its stream consumer. The HTTP endpoint listens on
-port 8020.
+Start the server and its stream consumer. Pass the Redis plugin config before
+the app config so the Redis connection pools are ready when the app starts.
+The HTTP endpoint listens on port 8020.
 
 .. code-block:: bash
 
    PYTHONPATH=. uv run hopeit_server run --start-streams \
-     --config-files=server.json,config.json --api-file=openapi.json
+     --config-files=server.json,redis-plugin-config.json,config.json --api-file=openapi.json
 
 To run without OpenAPI validation, skip generating the specification and omit
 ``--api-file`` from the server command.

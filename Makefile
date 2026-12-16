@@ -150,11 +150,15 @@ update-examples-api:
 	uv run --no-sync bash apps/examples/dataframes-example/api/create_openapi_file.sh
 	uv run --no-sync bash plugins/ops/apps-visualizer/api/create_openapi_file.sh
 
+REDIS_STREAMS_CONFIG := plugins/streams/redis/config/plugin-config.json
+run-simple-example run-apps-visualizer run-log-streamer: export REDIS_USERNAME ?=
+run-simple-example run-apps-visualizer run-log-streamer: export REDIS_PASSWORD ?=
+
 run-simple-example:
 	uv run --no-sync hopeit_server run \
 		--port=$(PORT) \
 		--start-streams \
-		--config-files=engine/config/dev-local.json,plugins/auth/basic-auth/config/plugin-config.json,plugins/ops/config-manager/config/plugin-config.json,apps/examples/simple-example/config/app-config.json \
+		--config-files=engine/config/dev-local.json,$(REDIS_STREAMS_CONFIG),plugins/auth/basic-auth/config/plugin-config.json,plugins/ops/config-manager/config/plugin-config.json,apps/examples/simple-example/config/app-config.json \
 		--api-file=apps/examples/simple-example/api/openapi.json \
 
 run-client-example:
@@ -167,14 +171,14 @@ run-apps-visualizer:
 	HOPEIT_APPS_VISUALIZER_HOSTS=$(HOSTS) uv run --no-sync hopeit_server run \
 		--port=$(PORT) \
 		--start-streams \
-		--config-files=engine/config/dev-local.json,plugins/ops/config-manager/config/plugin-config.json,plugins/ops/apps-visualizer/config/plugin-config.json \
+		--config-files=engine/config/dev-local.json,$(REDIS_STREAMS_CONFIG),plugins/ops/config-manager/config/plugin-config.json,plugins/ops/apps-visualizer/config/plugin-config.json \
 		--api-file=plugins/ops/apps-visualizer/api/openapi.json
 
 run-log-streamer:
 	uv run --no-sync hopeit_server run \
 		--port=$(PORT) \
 		--start-streams \
-		--config-files=engine/config/dev-local.json,plugins/ops/config-manager/config/plugin-config.json,plugins/ops/log-streamer/config/plugin-config.json
+		--config-files=engine/config/dev-local.json,$(REDIS_STREAMS_CONFIG),plugins/ops/config-manager/config/plugin-config.json,plugins/ops/log-streamer/config/plugin-config.json
 
 start-redis:
 	cd docker && \

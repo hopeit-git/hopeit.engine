@@ -7,8 +7,10 @@ event for Redis authentication and blocking connection-pool configuration.
 
 - Configure the server's stream manager as `hopeit.redis_streams.RedisStreamManager`
   and set its connection string; see [dev-local.json](../../../engine/config/dev-local.json).
-  Include [config/plugin-config.json](config/plugin-config.json) when configuring
-  the custom connection factory through `setup_redis_pool`.
+  Load [config/plugin-config.json](config/plugin-config.json) after the server
+  config and before any app that uses Redis Streams. The `setup_redis_pool`
+  event initializes the connection pools. See the [Redis Streams quick start](../../../docs/source/quickstart/redis.rst)
+  for the required environment variables.
 - Configure producer/consumer names, named queues, and consumer groups in the app
   events. Follow [the streaming example](../../../apps/examples/simple-example/config/app-config.json)
   and the [routing and SHUFFLE guidance](../../../docs/source/tutorials/05-streams.rst#routing-and-shuffle).
