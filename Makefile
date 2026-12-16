@@ -2,7 +2,7 @@ SRC = $(wildcard src/*.py)
 # Override with `make PYTHONVERSION=3.14`.
 PYTHONVERSION ?= 3.14
 
-.PHONY: env clean-env dev deps format lint test
+.PHONY: env clean-env dev deps format lint test bump-version
 
 env:
 	uv venv --seed --python $(PYTHONVERSION)
@@ -130,7 +130,14 @@ clean-dist-plugin:
 	rm -rf $(PLUGINFOLDER)/dist
 
 schemas:
-	uv --directory=engine/config/schemas run --no-project python update_config_schemas.py
+	uv run --no-sync sh -c 'cd engine/config/schemas && python update_config_schemas.py'
+
+bump-version: export HOPEIT_BUMP_VERSION := $(VERSION)
+bump-version:
+	@changes=$$(git status --porcelain --untracked-files=normal) && \
+		if [ -n "$$changes" ]; then echo "Commit or stash local changes before bumping the version." >&2; exit 1; fi
+	uv run --no-sync python engine/scripts/bump_version.py "$$HOPEIT_BUMP_VERSION"
+	$(MAKE) update-examples-api schemas
 
 publish-engine-pypi:
 	uv publish -u=__token__ -p=$(PYPI_API_TOKEN) engine/dist/*

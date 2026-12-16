@@ -68,6 +68,16 @@ metadata and CI.
 - Preserve unrelated changes. Commit, push, and post PR replies only as
   authorized. Include the relevant change, commit link, and validation in replies.
 
+### Version bumps
+
+While Hopeit is on `0.x`, use a minor bump for PRs that add functionality.
+A minor release can include breaking changes. Fixes without new functionality
+usually take a patch bump. From a clean Git checkout, use
+`make bump-version VERSION=<version>` to keep the projects in sync and
+regenerate OpenAPI specs and config schemas. Add an entry for each new version
+in [release-notes.rst](docs/source/release-notes.rst).
+See [the version bump workflow](engine/README.md#version-bumps-and-release-notes).
+
 ## Editing Hopeit apps
 
 - Use bare `@dataobject` above `@dataclass`, both from `hopeit.dataobjects`.

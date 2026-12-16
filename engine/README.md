@@ -69,3 +69,30 @@ uv run --no-sync hopeit_server run \
 From the repository root, use `make test-engine` to run engine tests,
 `make lint-engine` for type and style checks, and `make dist-engine` to build
 the package. Use `make format` to format the repository.
+
+### Version bumps and release notes
+
+Use the target branch's engine version as the starting point. While Hopeit uses
+`0.x` versions, a PR that adds functionality bumps the minor version and resets
+the patch number. Minor releases can include breaking changes. A fix without
+new functionality usually bumps the patch version.
+
+Commit or stash local changes before running the bump. The command requires a
+clean Git checkout. Use `git stash --include-untracked` to set aside local
+files such as a generated `uv.lock`. From the repository root, run
+`make bump-version VERSION=<version>` in the environment prepared by `make dev`.
+Replace `<version>` with the agreed release version, including its prerelease
+suffix when applicable. The command updates the engine, workspace, plugins,
+and examples together, including their current-version dependency pins.
+
+A version change also changes defaults in generated files. The command runs
+`make update-examples-api` and `make schemas`. Include those generated updates
+in the PR. If generation fails, fix the cause and rerun
+`make update-examples-api schemas`. To restart from the last commit, stash the
+incomplete bump first. The app API version uses the engine's major and minor
+numbers, so review example API routes and their consumers after a minor bump.
+
+Add a `Version <version>` section for each new version at the top of
+[release-notes.rst](https://github.com/hopeit-git/hopeit.engine/blob/master/docs/source/release-notes.rst).
+Summarize changes under the affected engine, plugin, or example sections and
+call out any breaking changes and the steps users need to migrate.
