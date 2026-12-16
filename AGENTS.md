@@ -1,7 +1,8 @@
 # Working on hopeit.engine
 
 Before editing, read and follow any additional `AGENTS.md` files along the target path.
-Keep instructions, comments, and documentation in English.
+Write instructions, comments, documentation, and review comments in plain English.
+Explain unfamiliar terms and add a short example when it helps someone new to Hopeit.
 
 ## Start here
 
@@ -28,7 +29,17 @@ and runs the functions listed in `__steps__`.
 Run from the repository root. Set up with `make dev` and use `uv run --no-sync`
 in the prepared environment. Use the latest stable supported Python for new
 projects and development. Keep changes compatible with the versions in project
-metadata and CI. Check RFCs against the implementation.
+metadata and CI.
+
+- Before proposing a feature or writing a design proposal, check the current
+  code, configuration, and tests. Check existing RFCs against the implementation.
+  State what you verified and whether the proposal matches current behavior.
+  Ask the maintainers before proceeding if it differs or you cannot confirm the match.
+- Keep interfaces simple. Require only the inputs the feature needs and document
+  their constraints. Add optional parameters, alternative input formats, or
+  safeguards only for a concrete use case. Follow the existing code structure.
+  If a focused refactor would make the feature easier to add, propose it and
+  explain why.
 
 | Scope | Commands |
 | --- | --- |
@@ -45,6 +56,8 @@ metadata and CI. Check RFCs against the implementation.
   Check affected imports, consumers, and generated output.
 - For docs-only changes, check links, examples, and `git diff --check`.
   Report validation and any limitations.
+- Use fictional names and synthetic data in examples and tests. Keep secrets,
+  credentials, private endpoints, and customer data out of commits and PRs.
 - Preserve unrelated changes. Commit, push, and post PR replies only as
   authorized. Include the relevant change, commit link, and validation in replies.
 

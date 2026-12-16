@@ -66,9 +66,15 @@ across generator yields.
 
 Put shared HTTP and stream contracts in a model module or package that callers
 can import without loading event handlers or their backend dependencies.
+When public schemas need to evolve independently, prefer composing models from
+typed fields or defining separate ``@dataobject`` classes. Before changing a
+schema, check what existing callers and saved payloads rely on, including field
+names, types, defaults, and whether fields can be null. Preserve the serialized
+names and enum values that saved data still needs.
+
 Represent external SDK settings with serializable app-owned classes and convert
 them in the integration helper. Declare direct dependencies for packages you
-import. Preserve serialized field names and enum values needed by saved data.
+import.
 
 Event handlers and settings
 ---------------------------
@@ -76,14 +82,56 @@ Event handlers and settings
 Declare the ordered functions in ``__steps__`` and annotate their payload and
 return types. Dispatch selects the next compatible step, so a mismatched
 annotation can skip a step. Use ``EventContext`` for settings, authorization,
-and tracking. Give typed settings an explicit result annotation for mypy, such
-as ``options: JobOptions = context.settings(key="job_options", datatype=JobOptions)``.
-Use ``SETUP`` events or ``__init_event__`` to initialize resources.
+and tracking. Use ``SETUP`` events or ``__init_event__`` to initialize resources.
 
 Follow the :doc:`OpenAPI tutorial <02-open-api>` to declare an HTTP contract with
 ``__api__ = event_api(...)``. Use ``__preprocess__`` and ``__postprocess__``
 for request and response handling. A ``PostprocessHook`` can set response
 status and headers.
+
+Read app settings
+-----------------
+
+Define a named section under ``settings`` and list its key in the event's
+``setting_keys`` to make it available to the handler. Use ``${ENV_VAR}``
+for values that vary by deployment. For this app, set ``GREETING_PREFIX`` to
+``Hello`` in the server environment before starting it.
+
+.. code-block:: json
+
+   {
+     "app": {"name": "greeting-app", "version": "1.0"},
+     "settings": {
+       "greeting": {"prefix": "${GREETING_PREFIX}"}
+     },
+     "events": {
+       "greet": {"type": "GET", "setting_keys": ["greeting"]}
+     }
+   }
+
+In ``greeting_app/greet.py``, read the same key with a typed
+``context.settings(...)`` call. The explicit result annotation gives mypy
+the settings type.
+
+.. code-block:: python
+
+   from hopeit.app.context import EventContext
+   from hopeit.dataobjects import dataclass, dataobject
+
+   __steps__ = ["greet"]
+
+
+   @dataobject
+   @dataclass
+   class GreetingSettings:
+       prefix: str
+
+
+   async def greet(payload: str, context: EventContext) -> str:
+       settings: GreetingSettings = context.settings(
+           key="greeting", datatype=GreetingSettings
+       )
+       return f"{settings.prefix}, {payload}!"
 
 Event logging
 -------------
